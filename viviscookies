@@ -1,34 +1,92 @@
+console.log("Vivi's Cookie script cargado");
+
+// ==== PRODUCTOS ====
 const products = [
-  {name:"Avena", img:"images/avena.jpeg", desc:"Elaboradas con avena integral molida."},
-  {name:"Avena y Chía", img:"images/avena-chía.jpeg", desc:"Avena integral con semillas de chía, fuente de omega-3."},
-  {name:"Avena y Canela", img:"images/avena-canela.jpeg", desc:"Avena con canela de Ceylán, sabor cálido y aromático."},
-  {name:"Chocolate", img:"images/chocolate.jpeg", desc:"Harina integral con chispas de cacao oscuro."},
-  {name:"Sin Gluten", img:"images/sin-gluten.jpeg", desc:"Hechas con harinas alternativas aptas para celíacos."},
-  {name:"Integrales", img:"images/integrales.jpeg", desc:"Con grano entero, ricas en fibra."},
-  {name:"Vainilla", img:"images/vainilla.jpeg", desc:"Hechas con vainilla natural, sabor suave."},
-  {name:"Cacao Amargo", img:"images/cacao-amargo.jpeg", desc:"Cacao puro no alcalinizado."},
-  {name:"Proteicas", img:"images/proteicas.jpeg", desc:"Fortificadas con proteína vegetal."},
-  {name:"Frutos Secos", img:"images/frutos-secos.jpeg", desc:"Con trozos de nueces y almendras."}
+  {name:"Galletas de Avena", img:"images/avena.jpeg", desc:"Simples y nutritivas, hechas exclusivamente con avena integral. Fuente de betaglucanos que ayudan a reducir el colesterol y mejorar la digestión.", price:2},
+  {name:"Galletas de Vainilla", img:"images/vainilla.jpeg", desc:"De sabor suave y natural, elaboradas con extracto de vainilla pura. Ideales para acompañar yogur o frutas.", price:2},
+  {name:"Galletas de Avena y Chía", img:"images/avena-chía.jpeg", desc:"Elaboradas con avena integral molida y semillas de chía. Altas en fibra soluble y ricas en Omega-3, ideales para energía sostenida.", price:2},
+  {name:"Galletas de Avena y Canela", img:"images/avena-canela.jpeg", desc:"Combinación de avena integral con auténtica canela de Ceylán. Apoya la regulación del azúcar en sangre y ofrece un sabor cálido.", price:2},
+  {name:"Galletas con Chispas de Chocolate", img:"images/chocolate.jpeg", desc:"Harina integral con chispas de chocolate oscuro, fuente de antioxidantes y sabor irresistible con bajo contenido de azúcar.", price:3},
+  {name:"Galletas Sin Gluten", img:"images/sin-gluten.jpeg", desc:"Formuladas con harinas alternativas (almendra, arroz, maíz). 100% libres de gluten, ligeras y aptas para celíacos.", price:3},
+  {name:"Galletas Integrales", img:"images/integrales.jpeg", desc:"Elaboradas con grano entero. Ricas en fibra insoluble que promueve una digestión saludable.", price:3},
+  {name:"Galletas de Cacao Amargo", img:"images/cacao-amargo.jpeg", desc:"Con cacao puro no alcalinizado y endulzantes naturales. Fuente de flavonoides antioxidantes.", price:3},
+  {name:"Galletas Proteicas", img:"images/proteicas.jpeg", desc:"Fortificadas con proteína vegetal o de suero. Ideales para recuperación muscular y mayor saciedad.", price:3},
+  {name:"Galletas de Frutos Secos", img:"images/frutos-secos.jpeg", desc:"Con trozos de almendras, nueces y semillas. Fuente de grasas saludables, vitamina E y magnesio.", price:3}
 ];
 
-const productList = document.getElementById("productList");
-products.forEach(p => {
+// ==== RENDERIZAR PRODUCTOS ====
+const productGrid = document.getElementById("productGrid");
+products.forEach((p, index) => {
   const card = document.createElement("div");
-  card.classList.add("product-card");
-  card.innerHTML = `<img src="${p.img}" alt="${p.name}"><h3>${p.name}</h3><p>$3</p>`;
-  card.onclick = () => showModal(p);
-  productList.appendChild(card);
+  card.classList.add("producto");
+  card.innerHTML = `
+    <img src="${p.img}" alt="${p.name}">
+    <h3>${p.name}</h3>
+    <p>$${p.price.toFixed(2)}</p>
+    <button class="btn verDetalles" data-index="${index}">Ver Detalles</button>
+    <button class="btn addCart" data-index="${index}">Añadir al carrito</button>
+  `;
+  productGrid.appendChild(card);
 });
 
-const modal = document.getElementById("modal");
-const modalImage = document.getElementById("modalImage");
+// ==== MODAL ====
+const modal = document.getElementById("productModal");
+const closeModal = document.getElementById("closeModal");
 const modalTitle = document.getElementById("modalTitle");
-const modalDesc = document.getElementById("modalDesc");
-document.querySelector(".close").onclick = () => modal.classList.add("hidden");
+const modalDescription = document.getElementById("modalDescription");
+const addToCartBtn = document.getElementById("addToCartBtn");
 
-function showModal(p) {
-  modalImage.src = p.img;
-  modalTitle.textContent = p.name;
-  modalDesc.textContent = p.desc;
-  modal.classList.remove("hidden");
+let selectedProduct = null;
+
+// Abrir modal al hacer clic en "Ver Detalles"
+document.querySelectorAll(".verDetalles").forEach(btn => {
+  btn.addEventListener("click", e => {
+    const index = e.target.getAttribute("data-index");
+    selectedProduct = products[index];
+    modalTitle.textContent = selectedProduct.name;
+    modalDescription.textContent = selectedProduct.desc;
+    addToCartBtn.textContent = `Añadir al carrito - $${selectedProduct.price.toFixed(2)}`;
+    modal.style.display = "flex";
+  });
+});
+
+// Cerrar modal
+closeModal.addEventListener("click", () => {
+  modal.style.display = "none";
+});
+
+// ==== CARRITO ====
+let cartCount = 0;
+const cartCountSpan = document.getElementById("cartCount");
+
+function updateCart() {
+  cartCountSpan.textContent = cartCount;
 }
+
+// Botón "Añadir al carrito" en la tarjeta
+document.querySelectorAll(".addCart").forEach(btn => {
+  btn.addEventListener("click", e => {
+    const index = e.target.getAttribute("data-index");
+    cartCount++;
+    updateCart();
+  });
+});
+
+// Botón "Añadir al carrito" dentro del modal
+addToCartBtn.addEventListener("click", () => {
+  if(selectedProduct){
+    cartCount++;
+    updateCart();
+    modal.style.display = "none";
+  }
+});
+
+// ==== BUSCADOR ====
+const searchInput = document.getElementById("searchInput");
+searchInput.addEventListener("input", e => {
+  const term = e.target.value.toLowerCase();
+  document.querySelectorAll(".producto").forEach(card => {
+    const name = card.querySelector("h3").textContent.toLowerCase();
+    card.style.display = name.includes(term) ? "block" : "none";
+  });
+});
