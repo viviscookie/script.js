@@ -1,0 +1,34 @@
+const products = [
+  {name:"Avena", img:"images/avena.jpeg", desc:"Elaboradas con avena integral molida."},
+  {name:"Avena y Chía", img:"images/avena-chía.jpeg", desc:"Avena integral con semillas de chía, fuente de omega-3."},
+  {name:"Avena y Canela", img:"images/avena-canela.jpeg", desc:"Avena con canela de Ceylán, sabor cálido y aromático."},
+  {name:"Chocolate", img:"images/chocolate.jpeg", desc:"Harina integral con chispas de cacao oscuro."},
+  {name:"Sin Gluten", img:"images/sin-gluten.jpeg", desc:"Hechas con harinas alternativas aptas para celíacos."},
+  {name:"Integrales", img:"images/integrales.jpeg", desc:"Con grano entero, ricas en fibra."},
+  {name:"Vainilla", img:"images/vainilla.jpeg", desc:"Hechas con vainilla natural, sabor suave."},
+  {name:"Cacao Amargo", img:"images/cacao-amargo.jpeg", desc:"Cacao puro no alcalinizado."},
+  {name:"Proteicas", img:"images/proteicas.jpeg", desc:"Fortificadas con proteína vegetal."},
+  {name:"Frutos Secos", img:"images/frutos-secos.jpeg", desc:"Con trozos de nueces y almendras."}
+];
+
+const productList = document.getElementById("productList");
+products.forEach(p => {
+  const card = document.createElement("div");
+  card.classList.add("product-card");
+  card.innerHTML = `<img src="${p.img}" alt="${p.name}"><h3>${p.name}</h3><p>$3</p>`;
+  card.onclick = () => showModal(p);
+  productList.appendChild(card);
+});
+
+const modal = document.getElementById("modal");
+const modalImage = document.getElementById("modalImage");
+const modalTitle = document.getElementById("modalTitle");
+const modalDesc = document.getElementById("modalDesc");
+document.querySelector(".close").onclick = () => modal.classList.add("hidden");
+
+function showModal(p) {
+  modalImage.src = p.img;
+  modalTitle.textContent = p.name;
+  modalDesc.textContent = p.desc;
+  modal.classList.remove("hidden");
+}
